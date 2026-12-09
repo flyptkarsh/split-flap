@@ -2,7 +2,11 @@
 
 A modern [split-flap (Solari) display](https://en.wikipedia.org/wiki/Split-flap_display) in about 9 KB, with no dependencies. Use it as a `<split-flap>` web component, or as a plain JavaScript class when custom elements aren't available.
 
-It runs in plain HTML, React, Next.js, Vue, Svelte, Angular, Chrome and Firefox extensions, and iOS or Android web views.
+Build departure boards, timetables, status displays and other interfaces that update a few characters at a time. Run the [interactive demo locally](#develop), then choose the custom element or plain-class API.
+
+The regression suite runs in Chromium. Framework, extension and mobile WebView examples are integration starting points, not a verified compatibility matrix; test the browser and host application you ship to.
+
+A related real-world interface is [Seats Frog’s flights overhead board](https://www.seatsfrog.com/flights-overhead), which uses an application-specific split-flap renderer. This repository’s demo uses sample departures and makes no live flight-data requests.
 
 ![Black split-flap departures board changing destinations](docs/demo-black.gif)
 
@@ -14,17 +18,21 @@ It runs in plain HTML, React, Next.js, Vue, Svelte, Angular, Chrome and Firefox 
 
 ## Quick start
 
+The examples below load the distribution bundled with your checkout. The package version alone is not evidence of a published release; check the repository’s Releases page. For a reproducible application install, pin a reviewed Git commit or use a published release rather than following the default branch.
+
 ### 1. Plain HTML (one tag, no build)
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/flyptkarsh/split-flap/dist/split-flap.js"></script>
+<script type="module" src="./dist/split-flap.js"></script>
 
 <split-flap
   cols="24"
   lines='["LONDON   BA117  ON TIME", "PARIS    AF008  DELAYED"]'
 ></split-flap>
 
-<script>
+<script type="module">
+  // Wait for registration before assigning properties on the custom element.
+  await customElements.whenDefined("split-flap");
   // Change the text any time. The flaps flip to the new message.
   document.querySelector("split-flap").lines = ["TOKYO    JL044  BOARDING"];
 </script>
@@ -34,6 +42,7 @@ It runs in plain HTML, React, Next.js, Vue, Svelte, Angular, Chrome and Firefox 
 
 ```bash
 npm i github:flyptkarsh/split-flap
+# Development install follows the default branch. Pin a reviewed commit for production.
 ```
 
 ```js
@@ -52,7 +61,7 @@ board.lines = ["GOODBYE", "WORLD"];
 
 ```html
 <div id="mount"></div>
-<script src="https://cdn.jsdelivr.net/gh/flyptkarsh/split-flap/dist/split-flap.global.js"></script>
+<script src="./dist/split-flap.global.js"></script>
 <script>
   const board = SplitFlapLib.createSplitFlap(document.getElementById("mount"), {
     lines: ["HELLO FROM A WEBVIEW"], size: 28,
@@ -150,8 +159,13 @@ import { useEffect, useRef } from "react";
 
 export function Board({ lines }: { lines: string[] }) {
   const ref = useRef<HTMLElement & { lines: string[] }>(null);
-  useEffect(() => { import("split-flap"); }, []);              // browser only
-  useEffect(() => { if (ref.current) ref.current.lines = lines; }, [lines]);
+  useEffect(() => {
+    let cancelled = false;
+    import("split-flap").then(() => {
+      if (!cancelled && ref.current) ref.current.lines = lines;
+    });
+    return () => { cancelled = true; };
+  }, [lines]);
   return <split-flap ref={ref} cols={24} theme="white" size={32} />;
 }
 ```
@@ -197,7 +211,7 @@ Add `schemas: [CUSTOM_ELEMENTS_SCHEMA]` to the module, `import "split-flap"` in 
 
 ## Browser extensions
 
-Extension content scripts run in an isolated world where `customElements` is `null`, so `<split-flap>` can't register there. Use the plain-class API, which doesn't need it:
+When an extension’s content-script world has no usable `customElements` registry, use the plain-class API. It does not require custom-element registration:
 
 ```js
 // content.js — loaded after split-flap.global.js
@@ -212,11 +226,11 @@ const board = SplitFlapLib.createSplitFlap(box, {
 
 ![Board rendered with customElements disabled, as in a content script](docs/webview-no-custom-elements.png)
 
-- Manifest V3 compatible: no inline scripts and no `eval`.
-- Styles use `adoptedStyleSheets`, so a strict page Content-Security-Policy can't block them.
-- The board lives in a shadow root, so page CSS can't leak in.
-- Full working example: [`examples/chrome-extension`](examples/chrome-extension) (load it unpacked from `chrome://extensions`).
-- In extension popup and options pages you can use `<split-flap>` normally.
+- The example avoids inline JavaScript and `eval`; review its manifest and your extension’s CSP requirements.
+- The renderer prefers `adoptedStyleSheets` and falls back to a `<style>` element when constructable stylesheets are unavailable. Test your target browser’s CSP behavior.
+- A shadow root separates the component’s internal styles from the page.
+- Integration example: [`examples/chrome-extension`](examples/chrome-extension) (load it unpacked from `chrome://extensions`).
+- Popup and options pages with a working custom-elements registry can use `<split-flap>`. The automated fallback test simulates a missing registry in Chromium; it does not install or certify an extension in Chrome, Edge or Firefox.
 
 ## iOS and WebViews
 
@@ -227,9 +241,10 @@ SplitFlapView(lines: ["GATE B22", "BOARDING"], theme: "white", size: 28)
     .frame(height: 140)
 ```
 
-- Needs iOS 16.2 or newer (older versions render flat flaps; text still works).
-- iOS plays sound only after a tap. Set `cfg.mediaTypesRequiringUserActionForPlayback = []` as in the example.
-- Android WebView works the same way with the global build.
+- The SwiftUI wrapper is an integration example. No iOS-device or Android-WebView matrix is automated here.
+- The display uses Shadow DOM, CSS 3D transforms and `color-mix()`. Validate appearance and fallbacks in the OS/WebView versions you support.
+- Audio requires a user gesture and the host’s media policy; validate those settings in your application.
+- Android hosts can start with the global build, then test loading, updates and teardown on the target WebView.
 
 ## API
 
@@ -240,7 +255,7 @@ class SplitFlap {
   lines: string[];  cols: number;  rowCount: number;
   size: string | number | null;  theme: "black" | "white";
   sound: boolean;  volume: number;  flapMs: number;
-  destroy(): void;                            // stop animating and remove the board
+  destroy(): void;                            // cancel animation/audio work and remove the board
 }
 
 function createSplitFlap(container: HTMLElement, options?: SplitFlapOptions): SplitFlap;
@@ -251,18 +266,27 @@ function createSplitFlap(container: HTMLElement, options?: SplitFlapOptions): Sp
 Behavior notes:
 - Each flap cycles through the character set on its way to the target, like the real mechanism. A change from `A` to `Z` flips past every letter between them.
 - One shared animation loop drives every flap, so hundreds of cells stay smooth. On a slow frame, flaps skip ahead instead of lagging.
-- `prefers-reduced-motion` makes the board jump straight to the new text.
+- When an update runs with `prefers-reduced-motion`, the board cancels active flips and jumps to the new text.
+- Removing a custom element stops animation and audio work; reconnecting it rebuilds the board. Calling `set()` on a connected plain-class host after `destroy()` mounts its board again.
 - The board has `role="img"` and an `aria-label` with the current text.
 
 ## Develop
 
 ```bash
-npm install
-npm run build      # writes dist/split-flap.js (ES module) and dist/split-flap.global.js (script tag)
-python3 -m http.server 4173   # then open http://localhost:4173/examples/departures.html
+npm ci
+npx playwright install chromium
+npm run check      # production build, type declarations and Chromium regression tests
+npm run demo       # http://127.0.0.1:4173 (interactive demo and examples)
+npm run build:demo # static GitHub Pages artifact in _site/
 ```
 
 Examples live in [`examples/`](examples): `departures.html`, `themes.html`, `sizes.html`, `layout.html`, `plain.html`, plus the extension and iOS projects.
+
+## Validation and deployment
+
+CI builds both distribution formats and TypeScript declarations, then checks fixed layout, changed text, custom-element reconnects, clearing active cells, reduced-motion updates, the missing-custom-elements/style fallback, and audio cleanup in Chromium. These checks do not establish screen-reader conformance or cross-platform support for the framework and mobile examples.
+
+The Pages workflow rebuilds and tests the same static demo before uploading only `index.html`, `dist/`, `examples/` and `docs/`. Enable **Settings → Pages → GitHub Actions** once; pushes to `main` then deploy through the `github-pages` environment. There is no server, API key, paid hosting service or application-data upload in the demo.
 
 ## License
 

@@ -6,6 +6,7 @@ split-flap{--split-flap-font-size:clamp(.7rem,2.6vw,1.9rem)}</style>
 <split-flap id="b" cols="36" rows="6"></split-flap>
 <script type="module" src="../dist/split-flap.js"></script>
 <script type="module">
+await customElements.whenDefined("split-flap");
 const row=(t,d,f,s)=>`${t}  ${d.padEnd(13)}${f}  ${s}`;
 const A=[row("07:15","LONDON","BA117","ON TIME"),row("07:40","PARIS","AF008","DELAYED"),row("08:05","TOKYO","JL044","BOARDING"),row("08:30","NEW YORK","AA100","GATE B22"),row("08:55","DUBAI","EK202","ON TIME"),row("09:20","ROME","AZ611","CANCELLED")];
 const B=[row("09:45","SYDNEY","QF001","BOARDING"),row("10:10","LISBON","TP203","GATE A04"),row("10:35","ZURICH","LX038","ON TIME"),row("11:00","MADRID","IB321","DELAYED"),row("11:25","DOHA","QR701","BOARDING"),row("11:50","SEOUL","KE081","ON TIME")];

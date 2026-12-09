@@ -51,10 +51,11 @@ export class SplitFlap {
     lines: [], cols: 0, rows: 0, size: null, theme: "black", sound: false, volume: 0.15, flapMs: 70, charset: DEFAULT_CHARSET,
   };
   private audio?: AudioContext;
+  private audioUnlock?: () => void;
   private lastClick = 0;
   constructor(public readonly host: HTMLElement, opts: SplitFlapOptions = {}) {
     this.shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-    // adoptedStyleSheets is exempt from page CSP (important inside extensions); fall back to <style>.
+    // Prefer a constructable stylesheet; older hosts can fall back to <style>.
     try {
       const sheet = new CSSStyleSheet(); sheet.replaceSync(STYLE);
       this.shadow.adoptedStyleSheets = [sheet];
@@ -77,7 +78,9 @@ export class SplitFlap {
       else this.host.style.setProperty("--split-flap-font-size", /^[\d.]+$/.test(String(v)) ? v + "px" : String(v));
     }
     if (opts.theme && this.host.getAttribute("theme") !== opts.theme) this.host.setAttribute("theme", opts.theme);
-    if (opts.sound) this.armAudio();
+    if (this.host.isConnected && !this.board.parentNode) this.shadow.append(this.board);
+    if (this.o.sound) this.armAudio();
+    else this.disarmAudio();
     this.render();
     return this;
   }
@@ -93,7 +96,16 @@ export class SplitFlap {
   get charset() { return this.o.charset; }
 
   /** Stop animating and remove the board. */
-  destroy() { cancelAnimationFrame(this.raf); this.raf = 0; this.active.clear(); this.board.remove(); this.audio?.close?.(); }
+  destroy() {
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    for (const cell of this.active) this.settle(cell);
+    this.disarmAudio();
+    this.board.remove();
+    if (this.audio) {
+      void this.audio.close().catch(() => { /* already closed or unavailable */ });
+      this.audio = undefined;
+    }
+  }
 
   private get colsEff(): number {
     return this.o.cols > 0 ? this.o.cols : Math.max(1, ...this.o.lines.map((l) => l.length));
@@ -132,10 +144,13 @@ export class SplitFlap {
     const cols = this.colsEff;
     const lines = this.visibleLines;
     // Grow/shrink the grid.
-    while (this.rows.length > lines.length) this.rows.pop();
+    while (this.rows.length > lines.length) {
+      for (const cell of this.rows.pop()!) this.settle(cell);
+    }
     this.board.replaceChildren();
     lines.forEach((_, r) => {
       const row = this.rows[r] ?? (this.rows[r] = []);
+      for (const cell of row.slice(cols)) this.settle(cell);
       row.length = Math.min(row.length, cols);
       while (row.length < cols) row.push(this.makeCell());
       const el = document.createElement("div");
@@ -152,10 +167,14 @@ export class SplitFlap {
         const cell = this.rows[r][c];
         const t = this.charset.indexOf(ch);
         cell.target = t < 0 ? 0 : t;
-        if (reduced) { cell.idx = cell.target; this.paint(cell, cell.idx, cell.idx); }
-        else if (!cell.running) this.startSpin(cell, c * 20 + r * 50);
+        if (reduced) { cell.idx = cell.target; this.settle(cell); }
+        else if (!cell.running && cell.idx !== cell.target) this.startSpin(cell, c * 20 + r * 50);
+        else if (!cell.running) this.paint(cell, cell.idx, cell.idx);
       });
     });
+    if (!this.active.size && this.raf) {
+      cancelAnimationFrame(this.raf); this.raf = 0;
+    }
   }
 
   private active = new Set<Cell>();
@@ -203,6 +222,7 @@ export class SplitFlap {
 
   private settle(c: Cell) {
     this.paint(c, c.idx, c.idx);
+    c.fTop.style.visibility = c.fBot.style.visibility = "hidden";
     c.running = false;
     this.active.delete(c);
   }
@@ -210,14 +230,23 @@ export class SplitFlap {
 
   /** iOS/Safari only start audio from a user gesture: unlock on the first touch/click. */
   private armAudio() {
+    if (!this.host.isConnected || this.audio || this.audioUnlock) return;
     const unlock = () => {
+      this.disarmAudio();
       try {
         const AC = window.AudioContext || (window as any).webkitAudioContext;
         this.audio ??= new AC();
-        if (this.audio.state === "suspended") void this.audio.resume();
+        if (this.audio.state === "suspended") void this.audio.resume().catch(() => { /* audio remains optional */ });
       } catch { /* no audio available */ }
     };
+    this.audioUnlock = unlock;
     for (const ev of ["pointerdown", "touchend", "keydown"]) document.addEventListener(ev, unlock, { once: true, passive: true });
+  }
+
+  private disarmAudio() {
+    if (!this.audioUnlock) return;
+    for (const ev of ["pointerdown", "touchend", "keydown"]) document.removeEventListener(ev, this.audioUnlock);
+    this.audioUnlock = undefined;
   }
 
   /** Soft mechanical tick, throttled so a full board doesn't blare. */
