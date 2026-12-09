@@ -4,7 +4,8 @@
 2. Add `SplitFlapView.swift` and use `SplitFlapView(lines: [...])`.
 
 Notes
-- Works on iOS 16.2+ (uses CSS `color-mix`; older iOS shows flat flaps).
+- This is an integration example, not a tested iOS support matrix. Validate Shadow DOM, CSS transforms and `color-mix()` on the OS versions you support.
 - iOS only starts sound after a user tap; the library unlocks audio on the first touch.
 - Update text from Swift by setting `window.board.lines = [...]` via `evaluateJavaScript`.
-- Android WebView works the same way (load the IIFE build).
+- Android hosts can start with the IIFE build; test the target WebView’s loading, updates, media policy and cleanup.
+- The repository’s automated browser suite runs in Chromium, not on iOS or Android devices.

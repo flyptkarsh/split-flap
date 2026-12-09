@@ -17,6 +17,7 @@ export declare class SplitFlap {
     private rows;
     private o;
     private audio?;
+    private audioUnlock?;
     private lastClick;
     constructor(host: HTMLElement, opts?: SplitFlapOptions);
     /** Update any options; the board re-renders and animates. */
@@ -54,6 +55,7 @@ export declare class SplitFlap {
     private settle;
     /** iOS/Safari only start audio from a user gesture: unlock on the first touch/click. */
     private armAudio;
+    private disarmAudio;
     /** Soft mechanical tick, throttled so a full board doesn't blare. */
     private tick;
 }
