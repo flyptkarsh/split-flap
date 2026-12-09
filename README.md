@@ -18,7 +18,7 @@ A related real-world interface is [Seats Frog’s flights overhead board](https:
 
 ## Quick start
 
-The examples below load the distribution bundled with your checkout. No tagged release is published yet; the package version alone is not evidence of a release. For a reproducible application install, pin a reviewed Git commit rather than following the default branch.
+The examples below load the distribution bundled with your checkout. The package version alone is not evidence of a published release; check the repository’s Releases page. For a reproducible application install, pin a reviewed Git commit or use a published release rather than following the default branch.
 
 ### 1. Plain HTML (one tag, no build)
 

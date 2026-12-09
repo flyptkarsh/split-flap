@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 (pending release)
+## 1.0.1
 
 ### Fixed
 
@@ -22,4 +22,4 @@
 - Distinguish automated Chromium checks from framework, extension and mobile WebView integration examples.
 - Explain the application-specific flight-board use case and source installation's versioning limits.
 
-The package version and these prepared notes do not imply that a Git tag or GitHub release has been published. See the repository's releases for published versions.
+The repository’s GitHub releases are authoritative for published versions; a package version or changelog entry alone does not establish that a tag has been released.
