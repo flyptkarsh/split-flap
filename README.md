@@ -18,7 +18,7 @@ A related real-world interface is [Seats Frog’s flights overhead board](https:
 
 ## Quick start
 
-The browser and npm examples below pin [release v1.0.1](https://github.com/flyptkarsh/split-flap/releases/tag/v1.0.1). For a local bundle, download the [reviewed distribution ZIP](https://github.com/flyptkarsh/split-flap/releases/download/v1.0.1/split-flap-v1.0.1-dist.zip) and compare its [published SHA-256 checksum](https://github.com/flyptkarsh/split-flap/releases/download/v1.0.1/SHA256SUMS.txt) before extracting it. The ZIP contains the module build, global build and TypeScript declarations in `split-flap-v1.0.1/dist/`.
+The browser and npm examples below pin [release v1.0.1](https://github.com/flyptkarsh/split-flap/releases/tag/v1.0.1). For upgrades, choose another reviewed release tag or Git commit instead of following the default branch. For a local bundle, download the [reviewed distribution ZIP](https://github.com/flyptkarsh/split-flap/releases/download/v1.0.1/split-flap-v1.0.1-dist.zip) and compare its [published SHA-256 checksum](https://github.com/flyptkarsh/split-flap/releases/download/v1.0.1/SHA256SUMS.txt) before extracting it. The ZIP contains the module build, global build and TypeScript declarations in `split-flap-v1.0.1/dist/`.
 
 ### 1. Plain HTML (one tag, no build)
 
