@@ -2,7 +2,7 @@
 
 A modern [split-flap (Solari) display](https://en.wikipedia.org/wiki/Split-flap_display) in about 9 KB, with no dependencies. Use it as a `<split-flap>` web component, or as a plain JavaScript class when custom elements aren't available.
 
-Build departure boards, timetables, status displays and other interfaces that update a few characters at a time. Run the [interactive demo locally](#develop), then choose the custom element or plain-class API.
+Build departure boards, timetables, status displays and other interfaces that update a few characters at a time. Try the [interactive sample-data demo](https://flyptkarsh.github.io/split-flap/), or [run it locally](#develop), then choose the custom element or plain-class API.
 
 The regression suite runs in Chromium. Framework, extension and mobile WebView examples are integration starting points, not a verified compatibility matrix; test the browser and host application you ship to.
 
@@ -18,12 +18,12 @@ A related real-world interface is [Seats Frog’s flights overhead board](https:
 
 ## Quick start
 
-The examples below load the distribution bundled with your checkout. The package version alone is not evidence of a published release; check the repository’s Releases page. For a reproducible application install, pin a reviewed Git commit or use a published release rather than following the default branch.
+The browser and npm examples below pin [release v1.0.1](https://github.com/flyptkarsh/split-flap/releases/tag/v1.0.1). For a local bundle, download the [reviewed distribution ZIP](https://github.com/flyptkarsh/split-flap/releases/download/v1.0.1/split-flap-v1.0.1-dist.zip) and compare its [published SHA-256 checksum](https://github.com/flyptkarsh/split-flap/releases/download/v1.0.1/SHA256SUMS.txt) before extracting it. The ZIP contains the module build, global build and TypeScript declarations in `split-flap-v1.0.1/dist/`.
 
 ### 1. Plain HTML (one tag, no build)
 
 ```html
-<script type="module" src="./dist/split-flap.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/flyptkarsh/split-flap@v1.0.1/dist/split-flap.js"></script>
 
 <split-flap
   cols="24"
@@ -38,11 +38,12 @@ The examples below load the distribution bundled with your checkout. The package
 </script>
 ```
 
-### 2. npm
+### 2. Install with npm from GitHub
+
+This installs the reviewed GitHub tag. It does not imply that the package has been published to the npm registry.
 
 ```bash
-npm i github:flyptkarsh/split-flap
-# Development install follows the default branch. Pin a reviewed commit for production.
+npm i github:flyptkarsh/split-flap#v1.0.1
 ```
 
 ```js
@@ -57,7 +58,9 @@ const board = createSplitFlap(document.body, {
 board.lines = ["GOODBYE", "WORLD"];
 ```
 
-### 3. A single script tag (no ES modules, works from `file://` and in web views)
+### 3. A bundled script (no ES modules, works from `file://` and in web views)
+
+Use the global build from the release ZIP inside your own project, extension or app bundle. The CDN module example above is for regular web pages; keep scripts local where the host requires packaged code.
 
 ```html
 <div id="mount"></div>
