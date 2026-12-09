@@ -2,7 +2,7 @@
 
 A modern [split-flap (Solari) display](https://en.wikipedia.org/wiki/Split-flap_display) in about 9 KB, with no dependencies. Use it as a `<split-flap>` web component, or as a plain JavaScript class when custom elements aren't available.
 
-Build departure boards, timetables, status displays and other interfaces that update a few characters at a time. Start with the [interactive demo](https://flyptkarsh.github.io/split-flap/), then choose the custom element or plain-class API.
+Build departure boards, timetables, status displays and other interfaces that update a few characters at a time. Run the [interactive demo locally](#develop), then choose the custom element or plain-class API.
 
 The regression suite runs in Chromium. Framework, extension and mobile WebView examples are integration starting points, not a verified compatibility matrix; test the browser and host application you ship to.
 

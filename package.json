@@ -1,6 +1,6 @@
 {
   "name": "split-flap",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Dependency-free split-flap display with a custom element and plain JavaScript API, themes, changed-cell updates and reduced-motion behavior.",
   "license": "MIT",
   "type": "module",
